@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Band HR Minimal</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            color: white;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+        .heart-icon {
+            font-size: 60px;
+            filter: drop-shadow(0 0 10px rgba(255, 69, 0, 0.5));
+            margin-right: 15px;
+        }
+        .heart-pulse {
+            animation: pulse 0.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.2); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+        .heart-rate {
+            font-size: 100px;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .unit {
+            font-size: 20px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="heart-icon" id="heart-icon">❤️</div>
+    <div class="heart-rate" id="heart-rate">00</div>
+    <div class="unit">BPM</div>
+
+    <script>
+        const hrElement = document.getElementById('heart-rate');
+        const heartIcon = document.getElementById('heart-icon');
+
+        async function update() {
+            try {
+                const r = await fetch('/hr');
+                const j = await r.json();
+                if (j.heartRate > 0) {
+                    hrElement.innerText = j.heartRate;
+                    heartIcon.classList.add('heart-pulse');
+                } else {
+                    hrElement.innerText = "00";
+                    heartIcon.classList.remove('heart-pulse');
+                }
+            } catch(e) {}
+        }
+        setInterval(update, 1000);
+    </script>
+</body>
+</html>
